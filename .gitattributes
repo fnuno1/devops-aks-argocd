@@ -1,0 +1,18 @@
+# Enforce LF line endings for all files to prevent CRLF corruption on Windows
+* text=auto eol=lf
+
+# Explicitly set LF for these file types
+*.tf        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.sh        text eol=lf
+*.md        text eol=lf
+*.json      text eol=lf
+*.ps1       text eol=lf
+
+# Binary files — no line ending conversion
+*.png       binary
+*.jpg       binary
+*.gif       binary
+*.ico       binary
+*.zip       binary
