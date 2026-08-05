@@ -179,6 +179,7 @@ resource "azurerm_kubernetes_cluster" "main" {
   # Use "az aks get-credentials" to configure kubectl — no manual kubeconfig.
   # ---------------------------------------------------------------------------
   azure_active_directory_role_based_access_control {
+    tenant_id          = data.azurerm_client_config.current.tenant_id
     azure_rbac_enabled = true
   }
 
