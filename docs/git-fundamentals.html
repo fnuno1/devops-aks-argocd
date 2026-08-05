@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git Fundamentals — Cheat Sheet & Flashcards</title>
+<!-- Tabler Icons — free icon set, no license cost -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  /* ============================================================
+     Git Fundamentals Study Tool  v2
+     Fabian Nuno — DevOps Learning Series
+     Two modes:
+       Cheat Sheet  — structured reference with copy-to-clipboard
+       Flashcards   — active recall with self-grading + category filter
+     ============================================================ */
+
+  /* --- Reset ------------------------------------------------- */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* --- Design tokens ----------------------------------------- */
+  :root {
+    --bg:          #0d0d0f;
+    --surface:     #161619;
+    --surface-2:   #1e1e24;
+    --border:      #2a2a33;
+    --azure:       #3b82f6;
+    --azure-glow:  rgba(59,130,246,0.12);
+    --text:        #e2e2e8;
+    --text-muted:  #8888a0;
+    --text-dim:    #555568;
+    --white:       #ffffff;
+    --success-bg:  rgba(34,197,94,0.1);
+    --success-border: rgba(34,197,94,0.25);
+    --success-text: #4ade80;
+    --danger-bg:   rgba(239,68,68,0.1);
+    --danger-border: rgba(239,68,68,0.25);
+    --danger-text: #f87171;
+    --warning-bg:  rgba(251,191,36,0.1);
+    --warning-border: rgba(251,191,36,0.25);
+    --warning-text: #fbbf24;
+    --purple-bg:   rgba(168,85,247,0.1);
+    --purple-border: rgba(168,85,247,0.25);
+    --purple-text: #c084fc;
+    --radius:      10px;
+    --mono:        'JetBrains Mono', 'Fira Code', monospace;
+    --sans:        'Inter', system-ui, sans-serif;
+  }
+
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* --- Sticky header ----------------------------------------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    /* subtle blur so content scrolling behind looks clean */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--azure);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 3px;
+  }
+
+  h1 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+
+  /* --- Tab switcher ------------------------------------------ */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: var(--radius);
+  }
+
+  .tab {
+    padding: 8px 20px;
+    border: none;
+    background: none;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 7px;
+    transition: all 0.15s;
+  }
+
+  .tab.active { background: var(--azure); color: var(--white); }
+  .tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.05); }
+
+  /* --- Main layout ------------------------------------------- */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ============================================================
+     CHEAT SHEET
+     ============================================================ */
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--azure);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    margin-top: 32px;
+  }
+
+  /* First section-label gets no top margin */
+  .section-label:first-child { margin-top: 0; }
+
+  .section-label i { font-size: 14px; }
+
+  /* Command cards grid */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 620px) { .cmd-grid { grid-template-columns: 1fr; } }
+
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+    position: relative; /* for copy button positioning */
+  }
+
+  .cmd-card:hover { border-color: rgba(59,130,246,0.35); }
+
+  /* Copy-to-clipboard button — appears on hover */
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+  }
+
+  .cmd-card:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { color: var(--azure); }
+  .copy-btn.copied { color: var(--success-text); border-color: var(--success-border); }
+
+  .cmd-title {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--azure);
+    margin-bottom: 6px;
+    /* leave room for copy button */
+    padding-right: 48px;
+  }
+
+  .cmd-desc {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.55;
+    margin-bottom: 6px;
+  }
+
+  .cmd-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* Safety cards */
+  .safety-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 620px) { .safety-grid { grid-template-columns: 1fr; } }
+
+  .safety-card {
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .safe   { background: var(--success-bg); border: 1px solid var(--success-border); }
+  .unsafe { background: var(--danger-bg);  border: 1px solid var(--danger-border);  }
+
+  .safety-title {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .safe   .safety-title { color: var(--success-text); }
+  .unsafe .safety-title { color: var(--danger-text);  }
+
+  .safety-item {
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .safety-item i { font-size: 14px; flex-shrink: 0; }
+  .safe   .safety-item i { color: var(--success-text); }
+  .unsafe .safety-item i { color: var(--danger-text);  }
+
+  /* Decision table */
+  .decision-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+
+  .decision-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--azure);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .decision-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  .decision-table tr:last-child td { border-bottom: none; }
+  .decision-table tr:hover td { background: var(--surface); }
+  .decision-table td:first-child { color: var(--text-muted); }
+  .decision-table td:nth-child(2) {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--azure);
+  }
+
+  /* Analogy / comparison box */
+  .analogy-box {
+    background: var(--azure-glow);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+
+  .analogy-title {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--azure);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+  }
+
+  .analogy-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .analogy-col { text-align: center; }
+
+  .analogy-head {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .analogy-val {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .analogy-note {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* Git workflow diagram */
+  .workflow-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--text);
+    overflow-x: auto;
+  }
+
+  .workflow-diagram .wf-title {
+    font-size: 0.68rem;
+    color: var(--azure);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+  }
+
+  .workflow-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .wf-box {
+    padding: 6px 14px;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+
+  .wf-working { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+  .wf-staged  { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); }
+  .wf-local   { background: var(--azure-glow); border: 1px solid rgba(59,130,246,0.25); color: var(--azure); }
+  .wf-remote  { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+
+  .wf-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 8px;
+    min-width: 90px;
+  }
+
+  .wf-cmd {
+    font-size: 0.7rem;
+    color: var(--azure);
+    white-space: nowrap;
+  }
+
+  .wf-line {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+  }
+
+  /* ============================================================
+     FLASHCARD PANEL
+     ============================================================ */
+
+  /* Stats bar — shows mastered / still learning counts */
+  .fc-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .stat-mastered {
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: var(--success-text);
+  }
+
+  .stat-learning {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    color: var(--warning-text);
+  }
+
+  .stat-total {
+    background: var(--azure-glow);
+    border: 1px solid rgba(59,130,246,0.25);
+    color: var(--azure);
+  }
+
+  /* Category filter pills */
+  .fc-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: none;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { color: var(--text); border-color: var(--text-muted); }
+  .filter-btn.active { background: var(--azure); border-color: var(--azure); color: var(--white); }
+
+  /* Progress header */
+  .fc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .fc-counter {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .fc-hint {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .fc-progress {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .fc-bar {
+    height: 100%;
+    background: var(--azure);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Card flip */
+  .card-viewport {
+    perspective: 1200px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-inner {
+    position: relative;
+    min-height: 240px;
+    transform-style: preserve-3d;
+    transition: transform 0.45s ease;
+  }
+
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    min-height: 240px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 2.5rem;
+    text-align: center;
+  }
+
+  .card-front {
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .card-back {
+    background: var(--surface-2);
+    border: 1px solid rgba(59,130,246,0.2);
+    transform: rotateY(180deg);
+  }
+
+  .card-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .card-question {
+    font-family: var(--mono);
+    font-size: 1.45rem;
+    font-weight: 500;
+    color: var(--azure);
+    margin-bottom: 10px;
+    line-height: 1.3;
+    white-space: pre-line;
+  }
+
+  .card-subhint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .card-tag {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+
+  .tag-safe    { background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border); }
+  .tag-danger  { background: var(--danger-bg);  color: var(--danger-text);  border: 1px solid var(--danger-border);  }
+  .tag-neutral { background: var(--azure-glow); color: var(--azure);        border: 1px solid rgba(59,130,246,0.25);}
+  .tag-purple  { background: var(--purple-bg);  color: var(--purple-text);  border: 1px solid var(--purple-border);  }
+
+  .card-answer {
+    font-size: 0.93rem;
+    color: var(--text);
+    line-height: 1.65;
+    margin-bottom: 12px;
+    max-width: 520px;
+  }
+
+  .card-rule {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-style: italic;
+    max-width: 480px;
+  }
+
+  /* Self-grade buttons — appear after card is flipped */
+  .grade-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 14px;
+    min-height: 40px; /* prevent layout shift */
+    align-items: center;
+  }
+
+  .grade-btn {
+    padding: 8px 22px;
+    border-radius: var(--radius);
+    border: none;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+  }
+
+  .grade-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition: opacity 0.2s 0.1s, transform 0.2s 0.1s, background 0.15s;
+  }
+
+  .grade-got-it {
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: var(--success-text);
+  }
+
+  .grade-got-it:hover { background: rgba(34,197,94,0.2); }
+
+  .grade-learning {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    color: var(--warning-text);
+  }
+
+  .grade-learning:hover { background: rgba(251,191,36,0.2); }
+
+  /* Nav buttons */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .nav-btn {
+    padding: 10px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: none;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    border-color: var(--azure);
+    background: var(--azure-glow);
+  }
+
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .nav-btn.primary {
+    background: var(--azure);
+    border-color: var(--azure);
+    color: var(--white);
+  }
+
+  .nav-btn.primary:hover:not(:disabled) {
+    opacity: 0.88;
+    background: var(--azure);
+  }
+
+  .shuffle-btn {
+    padding: 7px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: none;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .shuffle-btn:hover { color: var(--text); border-color: var(--text-muted); }
+
+  /* Keyboard shortcut legend */
+  .kbd-legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .kbd-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  /* Empty state when filter returns 0 cards */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .empty-state i { font-size: 32px; display: block; margin-bottom: 10px; color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <p class="eyebrow">DevOps Learning Series — Phase 1</p>
+    <h1>Git Fundamentals</h1>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('cheatsheet', this)">Cheat sheet</button>
+    <button class="tab" onclick="switchTab('flashcards', this)">Flashcards</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============================================================
+       CHEAT SHEET PANEL
+       ============================================================ -->
+  <div id="cheatsheet" class="panel active">
+
+    <!-- SECTION: Core commands -->
+    <div class="section-label"><i class="ti ti-terminal-2"></i> Core commands</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git merge')">copy</button>
+        <div class="cmd-title">git merge</div>
+        <div class="cmd-desc">Combines two branches together, preserving the full history of both. Creates a merge commit that shows exactly where branches came together.</div>
+        <div class="cmd-note">Use on shared branches like main — preserves truth</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git rebase')">copy</button>
+        <div class="cmd-title">git rebase</div>
+        <div class="cmd-desc">Replays your commits on top of a different base commit. Rewrites history to create a clean linear timeline with no merge commit.</div>
+        <div class="cmd-note">Only on your own local feature branch — never on shared branches</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git stash')">copy</button>
+        <div class="cmd-title">git stash</div>
+        <div class="cmd-desc">Temporarily shelves uncommitted changes so you can switch context without committing half-done work. Like a clipboard for work in progress.</div>
+        <div class="cmd-note">pop = restore + remove &nbsp;·&nbsp; apply = restore + keep stash</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git fetch')">copy</button>
+        <div class="cmd-title">git fetch</div>
+        <div class="cmd-desc">Downloads remote changes (commits, branches, tags) but does NOT touch your local branch or working directory. Inspect without acting.</div>
+        <div class="cmd-note">Like terraform plan — safe to run anytime</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git pull')">copy</button>
+        <div class="cmd-title">git pull</div>
+        <div class="cmd-desc">git fetch + git merge in one step. Downloads changes AND immediately merges them into your current branch. Can cause merge conflicts.</div>
+        <div class="cmd-note">Experienced engineers prefer fetch + manual merge for control</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git revert <hash>')">copy</button>
+        <div class="cmd-title">git revert &lt;hash&gt;</div>
+        <div class="cmd-desc">Creates a new commit that undoes a previous commit. History stays fully intact — the undo is visible to everyone on the team.</div>
+        <div class="cmd-note">Safe on shared branches — always use this on main</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git reset --hard HEAD~1')">copy</button>
+        <div class="cmd-title">git reset --hard HEAD~1</div>
+        <div class="cmd-desc">Erases the last commit entirely including all file changes. History is rewritten. The most destructive reset mode — no recovery without a backup.</div>
+        <div class="cmd-note">Only before pushing — never on a shared branch</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git cherry-pick <hash>')">copy</button>
+        <div class="cmd-title">git cherry-pick &lt;hash&gt;</div>
+        <div class="cmd-desc">Applies a specific commit from another branch into your current branch. Useful when you only want one commit, not the whole branch.</div>
+        <div class="cmd-note">Common use: backport a bug fix from main to a release branch</div>
+      </div>
+
+    </div>
+
+    <!-- SECTION: Inspect & diagnose -->
+    <div class="section-label"><i class="ti ti-search"></i> Inspect & diagnose</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git log --oneline --graph --all')">copy</button>
+        <div class="cmd-title">git log --oneline --graph --all</div>
+        <div class="cmd-desc">Visualizes the entire commit history as an ASCII graph, showing all branches and where they split or merged. Your best friend for understanding history.</div>
+        <div class="cmd-note">Add --decorate to show branch/tag labels alongside commits</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git diff HEAD')">copy</button>
+        <div class="cmd-title">git diff / git diff HEAD</div>
+        <div class="cmd-desc">Shows exactly what changed in your files. Without HEAD: unstaged changes. With HEAD: all changes (staged + unstaged) vs last commit.</div>
+        <div class="cmd-note">git diff --staged shows only what's been git add'd</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git status')">copy</button>
+        <div class="cmd-title">git status</div>
+        <div class="cmd-desc">Shows the current state of the working directory and staging area — which files are modified, staged, untracked, or ahead of the remote.</div>
+        <div class="cmd-note">Run this before every commit — prevents committing the wrong files</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git blame <file>')">copy</button>
+        <div class="cmd-title">git blame &lt;file&gt;</div>
+        <div class="cmd-desc">Shows who last modified each line of a file and in which commit. Useful for understanding why a change was made — trace it to a PR or ticket.</div>
+        <div class="cmd-note">Not about assigning blame — it's about finding context</div>
+      </div>
+
+    </div>
+
+    <!-- SECTION: Branches & remotes -->
+    <div class="section-label"><i class="ti ti-git-branch"></i> Branches & remotes</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git branch -a')">copy</button>
+        <div class="cmd-title">git branch -a</div>
+        <div class="cmd-desc">Lists all local branches (-a also shows remote-tracking branches). Use git branch -d &lt;name&gt; to delete a merged branch, -D to force delete.</div>
+        <div class="cmd-note">git branch -m old new — renames a branch (used to rename master → main)</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git switch -c feature/my-feature')">copy</button>
+        <div class="cmd-title">git switch -c &lt;branch&gt;</div>
+        <div class="cmd-desc">Creates and checks out a new branch in one step. Preferred over git checkout -b — the switch command is clearer about its intent.</div>
+        <div class="cmd-note">git switch &lt;branch&gt; to move to an existing branch</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git push --set-upstream origin feature/my-feature')">copy</button>
+        <div class="cmd-title">git push -u origin &lt;branch&gt;</div>
+        <div class="cmd-desc">Pushes a new local branch to the remote for the first time and sets it as the tracking upstream. Future pushes on that branch just need git push.</div>
+        <div class="cmd-note">Only needed the first time — subsequent pushes are just git push</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git remote -v')">copy</button>
+        <div class="cmd-title">git remote -v</div>
+        <div class="cmd-desc">Lists all configured remote repositories and their URLs. Shows both fetch and push URLs. Use git remote add origin &lt;url&gt; to add a remote.</div>
+        <div class="cmd-note">git remote set-url origin &lt;url&gt; — change the remote URL</div>
+      </div>
+
+    </div>
+
+    <!-- SECTION: Windows / Azure DevOps specific -->
+    <div class="section-label"><i class="ti ti-brand-windows"></i> Windows & Azure DevOps</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, '* text=auto eol=lf')">copy</button>
+        <div class="cmd-title">.gitattributes — LF line endings</div>
+        <div class="cmd-desc">On Windows, git auto-converts LF to CRLF on checkout. This corrupts PowerShell scripts and HTML files with unicode characters (em dashes, bullet points). .gitattributes forces LF for everyone.</div>
+        <div class="cmd-note">Must be committed FIRST — before any other file in the repo</div>
+      </div>
+
+      <div class="cmd-card">
+        <button class="copy-btn" onclick="copyCmd(this, 'git config --global --add safe.directory D:/your-repo')">copy</button>
+        <div class="cmd-title">safe.directory for flash drives</div>
+        <div class="cmd-desc">Repos on external/flash drives trigger "dubious ownership" errors because the drive doesn't record file ownership. The safe.directory config whitelists that path.</div>
+        <div class="cmd-note">git config --global --add safe.directory D:/your-repo</div>
+      </div>
+
+    </div>
+
+    <!-- SECTION: Safety rules -->
+    <div class="section-label"><i class="ti ti-shield-check"></i> Safety rules</div>
+    <div class="safety-grid">
+      <div class="safety-card safe">
+        <div class="safety-title">Safe on shared branches</div>
+        <div class="safety-item"><i class="ti ti-check" aria-hidden="true"></i>git merge</div>
+        <div class="safety-item"><i class="ti ti-check" aria-hidden="true"></i>git revert</div>
+        <div class="safety-item"><i class="ti ti-check" aria-hidden="true"></i>git fetch</div>
+        <div class="safety-item"><i class="ti ti-check" aria-hidden="true"></i>git stash</div>
+        <div class="safety-item"><i class="ti ti-check" aria-hidden="true"></i>git pull</div>
+        <div class="safety-item"><i class="ti ti-check" aria-hidden="true"></i>git cherry-pick</div>
+      </div>
+      <div class="safety-card unsafe">
+        <div class="safety-title">Local branches only — never on shared</div>
+        <div class="safety-item"><i class="ti ti-x" aria-hidden="true"></i>git reset (any mode)</div>
+        <div class="safety-item"><i class="ti ti-x" aria-hidden="true"></i>git rebase</div>
+        <div class="safety-item"><i class="ti ti-x" aria-hidden="true"></i>git push --force</div>
+        <div class="safety-item"><i class="ti ti-x" aria-hidden="true"></i>git filter-repo</div>
+        <div class="safety-item"><i class="ti ti-x" aria-hidden="true"></i>git commit --amend (after push)</div>
+      </div>
+    </div>
+
+    <!-- SECTION: Decision guide -->
+    <div class="section-label"><i class="ti ti-route"></i> Decision guide</div>
+    <table class="decision-table">
+      <thead>
+        <tr>
+          <th>Situation</th>
+          <th>Command</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Combine branches, keep full history</td>
+          <td>git merge</td>
+          <td>Preserves truth — every commit visible</td>
+        </tr>
+        <tr>
+          <td>Clean up feature branch before PR</td>
+          <td>git rebase</td>
+          <td>Linear history, easier for reviewers</td>
+        </tr>
+        <tr>
+          <td>Switch context, uncommitted work</td>
+          <td>git stash</td>
+          <td>Shelves work without creating a commit</td>
+        </tr>
+        <tr>
+          <td>Undo commit — not yet pushed</td>
+          <td>git reset --hard HEAD~1</td>
+          <td>Erases from history entirely</td>
+        </tr>
+        <tr>
+          <td>Undo commit — already pushed to main</td>
+          <td>git revert &lt;hash&gt;</td>
+          <td>Adds an undo commit — never rewrites history</td>
+        </tr>
+        <tr>
+          <td>See remote changes before applying</td>
+          <td>git fetch</td>
+          <td>Inspect without acting — like terraform plan</td>
+        </tr>
+        <tr>
+          <td>Get remote changes immediately</td>
+          <td>git pull</td>
+          <td>fetch + merge in one — can cause conflicts</td>
+        </tr>
+        <tr>
+          <td>Apply one commit from another branch</td>
+          <td>git cherry-pick &lt;hash&gt;</td>
+          <td>Copies a single commit — doesn't merge everything</td>
+        </tr>
+        <tr>
+          <td>Sensitive data committed (not pushed)</td>
+          <td>git reset --hard HEAD~1</td>
+          <td>Revert keeps it in history — reset erases it</td>
+        </tr>
+        <tr>
+          <td>Sensitive data committed (already pushed)</td>
+          <td>git filter-repo + rotate key</td>
+          <td>Assume it was compromised — rotate immediately</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION: Git file lifecycle -->
+    <div class="section-label"><i class="ti ti-arrows-right-left"></i> Git file lifecycle</div>
+    <div class="workflow-diagram">
+      <div class="wf-title">From edit → remote — what each command does</div>
+      <div class="workflow-row">
+        <div class="wf-box wf-working">Working directory</div>
+        <div class="wf-arrow">
+          <span class="wf-cmd">git add</span>
+          <span class="wf-line">──────→</span>
+        </div>
+        <div class="wf-box wf-staged">Staging area (index)</div>
+        <div class="wf-arrow">
+          <span class="wf-cmd">git commit</span>
+          <span class="wf-line">──────→</span>
+        </div>
+        <div class="wf-box wf-local">Local repo</div>
+        <div class="wf-arrow">
+          <span class="wf-cmd">git push</span>
+          <span class="wf-line">──────→</span>
+        </div>
+        <div class="wf-box wf-remote">Remote (origin)</div>
+      </div>
+      <div style="margin-top:12px; font-size:0.78rem; color:var(--text-dim);">
+        git diff → working vs staged &nbsp;·&nbsp; git diff --staged → staged vs last commit &nbsp;·&nbsp; git diff HEAD → working vs last commit
+      </div>
+    </div>
+
+    <!-- SECTION: Inspect-before-acting analogy -->
+    <div class="section-label"><i class="ti ti-eye"></i> Inspect before acting</div>
+    <div class="analogy-box">
+      <div class="analogy-title">Git vs Terraform — same principle, different tools</div>
+      <div class="analogy-row">
+        <div class="analogy-col">
+          <div class="analogy-head">Action</div>
+          <span class="analogy-val">See what changed</span>
+          <span class="analogy-val">Apply the changes</span>
+          <span class="analogy-val">Combined (one step)</span>
+        </div>
+        <div class="analogy-col">
+          <div class="analogy-head">Git</div>
+          <span class="analogy-val">git fetch</span>
+          <span class="analogy-val">git merge</span>
+          <span class="analogy-val">git pull</span>
+        </div>
+        <div class="analogy-col">
+          <div class="analogy-head">Terraform</div>
+          <span class="analogy-val">terraform plan</span>
+          <span class="analogy-val">terraform apply</span>
+          <span class="analogy-val" style="color:var(--text-dim)">no equivalent*</span>
+        </div>
+      </div>
+      <div class="analogy-note">* Terraform intentionally forces the two-step — infrastructure changes are too dangerous to combine. Git gives you the choice, but experienced engineers usually choose the two-step anyway for the same reason.</div>
+    </div>
+
+  </div><!-- /cheatsheet -->
+
+  <!-- ============================================================
+       FLASHCARDS PANEL
+       ============================================================ -->
+  <div id="flashcards" class="panel">
+
+    <!-- Stats bar -->
+    <div class="fc-stats">
+      <div class="stat-pill stat-mastered"><i class="ti ti-check"></i> <span id="stat-mastered">0</span> got it</div>
+      <div class="stat-pill stat-learning"><i class="ti ti-refresh"></i> <span id="stat-learning">0</span> still learning</div>
+      <div class="stat-pill stat-total"><i class="ti ti-cards"></i> <span id="stat-total">15</span> total</div>
+    </div>
+
+    <!-- Category filter -->
+    <div class="fc-filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('core', this)">Core commands</button>
+      <button class="filter-btn" onclick="setFilter('safety', this)">Safety rules</button>
+      <button class="filter-btn" onclick="setFilter('workflow', this)">Workflow decisions</button>
+      <button class="filter-btn" onclick="setFilter('inspect', this)">Inspect tools</button>
+      <button class="filter-btn" onclick="setFilter('windows', this)">Windows / ADO</button>
+    </div>
+
+    <!-- Progress header -->
+    <div class="fc-header">
+      <span class="fc-counter" id="counter">Card 1 of 15</span>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="shuffle-btn" onclick="shuffleCards()">⇄ Shuffle</button>
+      </div>
+    </div>
+
+    <div class="fc-progress">
+      <div class="fc-bar" id="progress-bar" style="width:6.67%"></div>
+    </div>
+
+    <!-- Card -->
+    <div class="card-viewport" onclick="flipCard()" role="button" aria-label="Flip flashcard" id="card-viewport">
+      <div class="card-inner" id="card">
+
+        <div class="card-face card-front">
+          <div class="card-eyebrow" id="q-eyebrow">What is it?</div>
+          <div class="card-question" id="q-text">git merge</div>
+          <div class="card-subhint" id="q-hint">How does it combine branches?</div>
+        </div>
+
+        <div class="card-face card-back">
+          <span class="card-tag" id="tag">safe on shared branches</span>
+          <div class="card-answer" id="a-text">Combines two branches together, preserving the full history of both. Creates a merge commit showing where branches joined.</div>
+          <div class="card-rule" id="a-rule">Use when you want to preserve complete history — the truth of what happened and when</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Self-grade buttons — shown after flip -->
+    <div class="grade-row">
+      <button class="grade-btn grade-got-it" id="btn-got-it" onclick="gradeCard(true)">✓ Got it</button>
+      <button class="grade-btn grade-learning" id="btn-learning" onclick="gradeCard(false)">↺ Still learning</button>
+    </div>
+
+    <!-- Nav buttons -->
+    <div class="nav-row">
+      <button class="nav-btn" id="prev-btn" onclick="prevCard()" disabled>← Prev</button>
+      <button class="nav-btn primary" id="next-btn" onclick="nextCard()">Next →</button>
+    </div>
+
+    <!-- Keyboard shortcut guide -->
+    <div class="kbd-legend">
+      <div class="kbd-item"><kbd>Space</kbd> or <kbd>Enter</kbd> flip</div>
+      <div class="kbd-item"><kbd>→</kbd> next</div>
+      <div class="kbd-item"><kbd>←</kbd> prev</div>
+      <div class="kbd-item"><kbd>G</kbd> got it</div>
+      <div class="kbd-item"><kbd>L</kbd> still learning</div>
+    </div>
+
+    <!-- Empty state (shown when filter returns 0 cards) -->
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <i class="ti ti-cards"></i>
+      No cards match this filter. Try a different category.
+    </div>
+
+  </div><!-- /flashcards -->
+
+</main>
+
+<script>
+  /* ============================================================
+     FLASHCARD DATA
+     15 cards across 5 categories:
+       core, safety, workflow, inspect, windows
+     Fields: q, eyebrow, hint, tag, tagClass, answer, rule, category
+     ============================================================ */
+  const allCards = [
+
+    /* --- CORE COMMANDS ---------------------------------------- */
+    {
+      category: 'core',
+      q: 'git merge',
+      eyebrow: 'Core command',
+      hint: 'How does it combine branches?',
+      tag: 'safe on shared branches',
+      tagClass: 'tag-safe',
+      answer: 'Combines two branches together, preserving the full history of both. Creates a merge commit showing exactly where the branches came together.',
+      rule: 'Use when you want to preserve complete history — the truth of what happened and when'
+    },
+    {
+      category: 'core',
+      q: 'git rebase',
+      eyebrow: 'Core command',
+      hint: 'What does it do to commit history?',
+      tag: 'local branches only',
+      tagClass: 'tag-danger',
+      answer: 'Replays your commits on top of a different base commit. Rewrites history to create a clean linear timeline with no merge commit.',
+      rule: 'Only on your own feature branch before pushing — never rebase a shared branch. It breaks everyone else\'s local copy.'
+    },
+    {
+      category: 'core',
+      q: 'git stash',
+      eyebrow: 'Core command',
+      hint: 'When would you reach for this?',
+      tag: 'safe anytime',
+      tagClass: 'tag-safe',
+      answer: 'Temporarily shelves uncommitted changes so you can switch context without committing half-done work. Like a clipboard for work in progress.',
+      rule: 'pop = restore and remove the stash · apply = restore but keep it (useful for applying same changes to multiple branches)'
+    },
+    {
+      category: 'core',
+      q: 'git cherry-pick\n<hash>',
+      eyebrow: 'Core command',
+      hint: 'When do you use this instead of merge?',
+      tag: 'safe on shared branches',
+      tagClass: 'tag-safe',
+      answer: 'Applies a single specific commit from another branch into your current branch. You get that one commit, not the whole branch.',
+      rule: 'Common use: backport a bug fix from main onto a release branch without merging everything'
+    },
+
+    /* --- SAFETY RULES ----------------------------------------- */
+    {
+      category: 'safety',
+      q: 'git reset --hard',
+      eyebrow: 'Safety rule',
+      hint: 'What exactly gets erased?',
+      tag: 'local branches only',
+      tagClass: 'tag-danger',
+      answer: 'Erases commits from history AND deletes the file changes entirely. The most destructive of the three reset modes — no recovery without a backup.',
+      rule: '--soft keeps staged · --mixed unstages but keeps files · --hard deletes everything. All three rewrite history.'
+    },
+    {
+      category: 'safety',
+      q: 'git revert',
+      eyebrow: 'Safety rule',
+      hint: 'How is it different from reset?',
+      tag: 'safe on shared branches',
+      tagClass: 'tag-safe',
+      answer: 'Creates a new commit that undoes a previous commit. History stays fully intact — everyone can see what happened including the undo.',
+      rule: 'Always use revert on shared branches like main — it adds to history, never rewrites it'
+    },
+    {
+      category: 'safety',
+      q: 'git push --force',
+      eyebrow: 'Safety rule',
+      hint: 'Why is this dangerous on shared branches?',
+      tag: 'local branches only',
+      tagClass: 'tag-danger',
+      answer: 'Overwrites the remote branch with your local branch, erasing any commits the remote had that you don\'t. If teammates have pulled those commits, their local history now diverges.',
+      rule: 'Use --force-with-lease instead — it refuses if the remote has commits you haven\'t seen yet'
+    },
+    {
+      category: 'safety',
+      q: 'Sensitive data committed\n(not yet pushed)',
+      eyebrow: 'Safety rule',
+      hint: 'Which command — and why NOT revert?',
+      tag: 'use reset not revert',
+      tagClass: 'tag-danger',
+      answer: 'git reset --hard HEAD~1 — erases the commit entirely so the sensitive data never exists in history. Revert creates a new commit undoing it, but the original commit with the data stays in history permanently.',
+      rule: 'If already pushed: use git filter-repo AND rotate the exposed key immediately — assume it was already compromised the moment it was public'
+    },
+
+    /* --- WORKFLOW DECISIONS ------------------------------------ */
+    {
+      category: 'workflow',
+      q: 'git fetch vs git pull',
+      eyebrow: 'Workflow decision',
+      hint: 'What is the key difference?',
+      tag: 'inspect before acting',
+      tagClass: 'tag-neutral',
+      answer: 'fetch downloads remote changes but does NOT apply them — you stay in control of when and how to merge. pull does both in one step and can trigger an unexpected merge conflict.',
+      rule: 'Experienced engineers prefer: git fetch → inspect with git log origin/main → git merge. Same outcome, more control.'
+    },
+    {
+      category: 'workflow',
+      q: 'merge vs rebase\nfor feature branches',
+      eyebrow: 'Workflow decision',
+      hint: 'When do you pick each one?',
+      tag: 'know your audience',
+      tagClass: 'tag-neutral',
+      answer: 'Rebase before opening a PR to make history clean and linear for reviewers. Merge when closing the PR into main to preserve the branch history and create a clear merge commit.',
+      rule: 'Never rebase after pushing to a shared branch — only rebase local commits that no one else has seen'
+    },
+    {
+      category: 'workflow',
+      q: 'Squash merge',
+      eyebrow: 'Workflow decision',
+      hint: 'What does Azure DevOps squash merge do?',
+      tag: 'clean main history',
+      tagClass: 'tag-purple',
+      answer: 'Combines all commits from a feature branch into a single commit when merging into main. Main gets one clean commit per PR — not a noisy list of WIP commits.',
+      rule: 'Azure DevOps branch policy: enable squash merge only — enforces this for all PRs'
+    },
+
+    /* --- INSPECT TOOLS ---------------------------------------- */
+    {
+      category: 'inspect',
+      q: 'git log --oneline\n--graph --all',
+      eyebrow: 'Inspect tool',
+      hint: 'What does the --graph flag add?',
+      tag: 'read-only — safe',
+      tagClass: 'tag-safe',
+      answer: 'Renders an ASCII art graph of the entire commit history, showing all branches and exactly where they split from or rejoined each other.',
+      rule: 'Add --decorate to show branch and tag labels beside each commit hash'
+    },
+    {
+      category: 'inspect',
+      q: 'git diff vs\ngit diff --staged',
+      eyebrow: 'Inspect tool',
+      hint: 'What is the difference between the two?',
+      tag: 'read-only — safe',
+      tagClass: 'tag-safe',
+      answer: 'git diff shows changes in your working directory not yet staged. git diff --staged shows changes that ARE staged (added with git add) but not yet committed.',
+      rule: 'git diff HEAD shows both — all differences between working directory and the last commit'
+    },
+
+    /* --- WINDOWS / AZURE DEVOPS ------------------------------- */
+    {
+      category: 'windows',
+      q: '.gitattributes\n* text=auto eol=lf',
+      eyebrow: 'Windows / Azure DevOps',
+      hint: 'Why must this be committed first?',
+      tag: 'Windows must-have',
+      tagClass: 'tag-danger',
+      answer: 'On Windows, git auto-converts LF to CRLF on checkout. This corrupts PowerShell scripts and HTML files — em dashes, bullet points, pipe characters all break. .gitattributes with eol=lf forces LF for everyone on every OS.',
+      rule: 'Must be the FIRST commit in the repo — committing other files first locks in the wrong line endings'
+    },
+    {
+      category: 'windows',
+      q: 'git config --global\n--add safe.directory',
+      eyebrow: 'Windows / Azure DevOps',
+      hint: 'When does this error appear and why?',
+      tag: 'flash drive fix',
+      tagClass: 'tag-neutral',
+      answer: 'Git blocks operations on repos in directories without proper ownership records — common on flash drives and external drives on Windows. The safe.directory config tells Git to trust that path.',
+      rule: 'git config --global --add safe.directory D:/your-repo-path'
+    }
+  ];
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  let currentFilter = 'all';    /* active category filter */
+  let filteredCards  = [...allCards]; /* cards currently shown */
+  let current  = 0;             /* index into filteredCards */
+  let flipped  = false;         /* is card currently flipped */
+  let grades   = {};            /* hash → 'got' | 'learning' */
+
+  /* ============================================================
+     FILTER
+     ============================================================ */
+  function setFilter(cat, btn) {
+    currentFilter = cat;
+
+    /* Update active button */
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    /* Rebuild filtered deck */
+    filteredCards = cat === 'all' ? [...allCards] : allCards.filter(c => c.category === cat);
+
+    current = 0;
+    flipped = false;
+    document.getElementById('card').classList.remove('flipped');
+    showGradeButtons(false);
+
+    const empty = document.getElementById('empty-state');
+    const viewport = document.getElementById('card-viewport');
+    const gradeRow = document.querySelector('.grade-row');
+    const navRow   = document.querySelector('.nav-row');
+    const kbdLegend = document.querySelector('.kbd-legend');
+
+    if (filteredCards.length === 0) {
+      empty.style.display = 'block';
+      viewport.style.display = 'none';
+      gradeRow.style.display = 'none';
+      navRow.style.display = 'none';
+      kbdLegend.style.display = 'none';
+    } else {
+      empty.style.display = 'none';
+      viewport.style.display = 'block';
+      gradeRow.style.display = 'flex';
+      navRow.style.display = 'flex';
+      kbdLegend.style.display = 'flex';
+      render();
+    }
+  }
+
+  /* ============================================================
+     SHUFFLE (Fisher-Yates)
+     ============================================================ */
+  function shuffleCards() {
+    const arr = [...filteredCards];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    filteredCards = arr;
+    current = 0;
+    flipped = false;
+    document.getElementById('card').classList.remove('flipped');
+    showGradeButtons(false);
+    render();
+  }
+
+  /* ============================================================
+     RENDER current card
+     ============================================================ */
+  function render() {
+    if (filteredCards.length === 0) return;
+
+    const c = filteredCards[current];
+
+    /* Front face */
+    document.getElementById('q-eyebrow').textContent = c.eyebrow || 'What is it?';
+    document.getElementById('q-text').textContent    = c.q;
+    document.getElementById('q-hint').textContent    = c.hint;
+
+    /* Back face */
+    const tag = document.getElementById('tag');
+    tag.textContent  = c.tag;
+    tag.className    = 'card-tag ' + c.tagClass;
+    document.getElementById('a-text').textContent = c.answer;
+    document.getElementById('a-rule').textContent = c.rule;
+
+    /* Progress */
+    const total = filteredCards.length;
+    document.getElementById('counter').textContent =
+      'Card ' + (current + 1) + ' of ' + total;
+    document.getElementById('progress-bar').style.width =
+      ((current + 1) / total * 100) + '%';
+
+    /* Nav buttons */
+    document.getElementById('prev-btn').disabled = current === 0;
+    document.getElementById('next-btn').textContent =
+      current === total - 1 ? '↺ Restart' : 'Next →';
+
+    /* Stats */
+    updateStats();
+  }
+
+  /* ============================================================
+     FLIP
+     ============================================================ */
+  function flipCard() {
+    flipped = !flipped;
+    document.getElementById('card').classList.toggle('flipped', flipped);
+    /* Show grade buttons only after revealing the answer */
+    showGradeButtons(flipped);
+  }
+
+  function showGradeButtons(visible) {
+    document.getElementById('btn-got-it').classList.toggle('visible', visible);
+    document.getElementById('btn-learning').classList.toggle('visible', visible);
+  }
+
+  /* ============================================================
+     SELF-GRADE
+     ============================================================ */
+  function gradeCard(gotIt) {
+    const c = filteredCards[current];
+    const key = c.q; /* use question text as unique key */
+    grades[key] = gotIt ? 'got' : 'learning';
+    updateStats();
+    /* Auto-advance after grading */
+    nextCard();
+  }
+
+  function updateStats() {
+    const total    = allCards.length;
+    const mastered = Object.values(grades).filter(v => v === 'got').length;
+    const learning = Object.values(grades).filter(v => v === 'learning').length;
+
+    document.getElementById('stat-total').textContent    = total;
+    document.getElementById('stat-mastered').textContent = mastered;
+    document.getElementById('stat-learning').textContent = learning;
+  }
+
+  /* ============================================================
+     NAVIGATION
+     ============================================================ */
+  function nextCard() {
+    if (current === filteredCards.length - 1) {
+      current = 0; /* restart from beginning */
+    } else {
+      current++;
+    }
+    flipped = false;
+    document.getElementById('card').classList.remove('flipped');
+    showGradeButtons(false);
+    render();
+  }
+
+  function prevCard() {
+    if (current > 0) current--;
+    flipped = false;
+    document.getElementById('card').classList.remove('flipped');
+    showGradeButtons(false);
+    render();
+  }
+
+  /* ============================================================
+     TAB SWITCHER
+     ============================================================ */
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ============================================================
+     COPY TO CLIPBOARD (cheat sheet)
+     ============================================================ */
+  function copyCmd(btn, text) {
+    /* Stop the event from bubbling if card is in a clickable parent */
+    event.stopPropagation();
+    navigator.clipboard.writeText(text).then(function() {
+      btn.textContent = 'copied!';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+  }
+
+  /* ============================================================
+     KEYBOARD NAVIGATION
+     Space / Enter → flip
+     → / ← → next / prev
+     G → grade as "got it"
+     L → grade as "still learning"
+     ============================================================ */
+  document.addEventListener('keydown', function(e) {
+    /* Only active when flashcard panel is showing */
+    const fcPanel = document.getElementById('flashcards');
+    if (!fcPanel.classList.contains('active')) return;
+
+    /* Ignore if user is typing in an input or button */
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft')  prevCard();
+    if (e.key === 'g' || e.key === 'G') { if (flipped) gradeCard(true);  }
+    if (e.key === 'l' || e.key === 'L') { if (flipped) gradeCard(false); }
+  });
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  render();
+</script>
+
+</body>
+</html>
