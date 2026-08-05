@@ -1,0 +1,15 @@
+# Terraform — never commit these
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# tfvars contain environment values — commit only the example file
+*.tfvars
+!*.tfvars.example
+
+# OS clutter
+.DS_Store
+Thumbs.db
