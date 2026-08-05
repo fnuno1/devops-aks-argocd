@@ -1,6 +1,5 @@
 # Terraform — never commit these
 .terraform/
-.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfplan
