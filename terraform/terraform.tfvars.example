@@ -1,0 +1,36 @@
+# =============================================================================
+# terraform.tfvars.example
+# PURPOSE: Example variable values — safe to commit to Git.
+#
+# HOW TO USE:
+#   Copy this file to terraform.tfvars and fill in your values.
+#   terraform.tfvars is excluded from Git via .gitignore.
+#
+# NEVER put real secrets, passwords, or access keys in tfvars files.
+# Those come from Key Vault via the pipeline at runtime.
+# =============================================================================
+
+project     = "aksargocd"
+environment = "dev"
+location    = "eastus"
+
+tags = {
+  ManagedBy   = "Terraform"
+  Project     = "devops-aks-argocd"
+  Environment = "dev"
+  Owner       = "fabian"
+  Repo        = "dev.azure.com/nufaze84/devops-aks-argocd"
+}
+
+# Networking
+vnet_address_space = "10.0.0.0/16"
+aks_subnet_cidr    = "10.0.1.0/24"
+
+# AKS — 1 node to minimise cost during dev/learning
+# ⚠️  Remember to run "terraform destroy" at the end of every session
+aks_node_count         = 1
+aks_node_vm_size       = "Standard_B2s" # ~$30-35/month while running
+aks_kubernetes_version = "1.30"
+
+# ACR
+acr_sku = "Basic" # ~$5/month
