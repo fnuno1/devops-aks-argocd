@@ -1,0 +1,56 @@
+# =============================================================================
+# deployment.yaml
+# PURPOSE: Runs 2 replicas of nginx in the nginx-demo namespace.
+#
+# WHAT IS A DEPLOYMENT:
+#   A Deployment tells Kubernetes to keep a certain number of pod replicas
+#   running at all times. If a pod crashes, Kubernetes restarts it automatically.
+#
+# GITOPS PRINCIPLE:
+#   This file IS the desired state. Argo CD watches this file in Git and
+#   ensures the cluster always matches it. If someone manually scales the
+#   deployment in the cluster, Argo CD will revert it back to 2 replicas.
+#
+# COST NOTE:
+#   nginx pods are extremely lightweight — minimal CPU/memory impact on the
+#   Standard_B2s node. No additional Azure cost beyond the node itself.
+# =============================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-demo
+  namespace: nginx-demo
+  labels:
+    app: nginx-demo
+spec:
+  # 2 replicas so we can see load balancing in action
+  replicas: 2
+
+  # Selector tells the Deployment which pods it owns
+  # Must match the labels in the pod template below
+  selector:
+    matchLabels:
+      app: nginx-demo
+
+  template:
+    metadata:
+      labels:
+        app: nginx-demo
+    spec:
+      containers:
+        - name: nginx
+          # Using a pinned minor version — avoids surprise upgrades
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+              name: http
+
+          # Resource limits prevent a runaway pod from starving other workloads
+          resources:
+            requests:
+              cpu: "50m"      # 0.05 CPU cores — very lightweight
+              memory: "64Mi"  # 64 MB RAM
+            limits:
+              cpu: "100m"     # 0.1 CPU cores max
+              memory: "128Mi" # 128 MB RAM max
