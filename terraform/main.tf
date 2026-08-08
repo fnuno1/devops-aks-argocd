@@ -111,7 +111,7 @@ resource "azurerm_container_registry" "main" {
     # which would break running pods that reference those image tags.
     # NOTE: To run terraform destroy at end of session, comment out prevent_destroy,
     #       destroy, then immediately restore and commit this line.
-    prevent_destroy = true
+    #prevent_destroy = true
   }
 }
 
