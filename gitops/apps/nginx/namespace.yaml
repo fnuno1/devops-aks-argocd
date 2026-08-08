@@ -1,0 +1,21 @@
+# =============================================================================
+# namespace.yaml
+# PURPOSE: Creates the namespace where the nginx app will run.
+#
+# WHY A SEPARATE NAMESPACE:
+#   Namespaces isolate workloads from each other. Running apps in their own
+#   namespace (not default) is best practice — easier to manage RBAC,
+#   resource quotas, and network policies per team or application.
+#
+# ARGO CD USAGE:
+#   Argo CD syncs everything in the apps/nginx/ folder. Defining the namespace
+#   here means it's tracked in Git — nothing created manually outside source control.
+# =============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nginx-demo
+  labels:
+    managed-by: argocd
+    app: nginx-demo

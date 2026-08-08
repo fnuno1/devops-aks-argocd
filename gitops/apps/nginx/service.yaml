@@ -1,0 +1,37 @@
+# =============================================================================
+# service.yaml
+# PURPOSE: Exposes the nginx pods so they can receive traffic.
+#
+# WHAT IS A SERVICE:
+#   Pods get a new IP address every time they restart. A Service provides a
+#   stable IP and DNS name that routes traffic to whichever pods are running.
+#
+# TYPE: ClusterIP (default)
+#   ClusterIP = only accessible inside the cluster.
+#   We use port-forward or an Ingress to access it from outside.
+#   This keeps the app private by default — no public IP created, no cost.
+#
+#   If we wanted a public IP: type: LoadBalancer
+#   That creates an Azure Load Balancer (~$18/month) — we'll skip that for now.
+# =============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-demo
+  namespace: nginx-demo
+  labels:
+    app: nginx-demo
+spec:
+  # ClusterIP = internal only, no public Azure Load Balancer created
+  type: ClusterIP
+
+  # Routes traffic to pods with this label
+  selector:
+    app: nginx-demo
+
+  ports:
+    - name: http
+      port: 80        # Port the Service listens on
+      targetPort: 80  # Port on the pod to forward to
+      protocol: TCP

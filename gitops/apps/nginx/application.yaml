@@ -1,0 +1,43 @@
+# =============================================================================
+# application.yaml
+# PURPOSE: Tells ArgoCD what to sync and where to sync it to.
+#
+# THIS IS THE ARGOCD APPLICATION MANIFEST — not a Kubernetes app manifest.
+# It lives in the same folder as the app it describes so everything is
+# co-located and easy to reason about.
+#
+# HOW IT WORKS:
+#   ArgoCD watches the 'source' path in Git. When files change there,
+#   ArgoCD applies them to the 'destination' cluster/namespace.
+#   This is the GitOps loop: Git is truth, cluster follows.
+# =============================================================================
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nginx-demo                    # ArgoCD app name — shows in the UI
+  namespace: argocd                   # ArgoCD itself lives in the argocd namespace
+
+  # Finalizer ensures ArgoCD cleans up cluster resources when this app is deleted
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+
+spec:
+  project: default                    # ArgoCD project — 'default' is fine for learning
+
+  source:
+    # GitHub repo — ArgoCD pulls manifests from here
+    repoURL: https://github.com/fnuno1/devops-aks-argocd
+    targetRevision: main              # Watch the main branch
+    path: gitops/apps/nginx           # Only sync files in this path
+
+  destination:
+    server: https://kubernetes.default.svc  # Deploy to the same cluster ArgoCD runs in
+    namespace: nginx-demo                    # Target namespace for nginx pods
+
+  syncPolicy:
+    automated:
+      prune: true     # Delete cluster resources removed from Git
+      selfHeal: true  # Revert manual cluster changes back to Git state
+    syncOptions:
+      - CreateNamespace=true  # Auto-create nginx-demo namespace if missing
