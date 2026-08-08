@@ -109,6 +109,8 @@ resource "azurerm_container_registry" "main" {
   lifecycle {
     # Prevent accidental deletion — destroying ACR loses all stored images,
     # which would break running pods that reference those image tags.
+    # NOTE: To run terraform destroy at end of session, comment out prevent_destroy,
+    #       destroy, then immediately restore and commit this line.
     prevent_destroy = true
   }
 }
@@ -210,4 +212,32 @@ resource "azurerm_role_assignment" "aks_acr_pull" {
 
   # Speeds up role assignment for managed identities
   skip_service_principal_aad_check = true
+}
+
+
+# =============================================================================
+# 7. ROLE ASSIGNMENT — Personal account → AKS RBAC Cluster Admin
+# Grants the engineer running Terraform full kubectl access to the cluster.
+#
+# WHY THIS IS NEEDED:
+#   The cluster uses Azure AD RBAC (azure_rbac_enabled = true), which means
+#   Kubernetes RBAC is enforced via Azure role assignments — not kubeconfig.
+#   Without this, kubectl commands return "Forbidden" even with valid credentials.
+#
+# WHY object_id NOT email:
+#   Azure role assignments require an object ID, not an email address.
+#   Gmail addresses are not valid assignees in Azure RBAC.
+#
+# COST: Role assignments are free.
+# =============================================================================
+
+resource "azurerm_role_assignment" "aks_admin" {
+  principal_id = var.aks_admin_object_id
+
+  # AKS RBAC Cluster Admin = full cluster-wide admin via Azure AD RBAC.
+  # Required to run any kubectl command against an AAD-enabled AKS cluster.
+  role_definition_name = "Azure Kubernetes Service RBAC Cluster Admin"
+
+  # Scope to this specific cluster only — not the resource group or subscription
+  scope = azurerm_kubernetes_cluster.main.id
 }

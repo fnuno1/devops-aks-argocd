@@ -154,7 +154,7 @@ Without this, every pod deployment fails with `ImagePullBackOff`.
 
 ---
 
-## Session 2 — Personal Laptop (this session, 2026-08-04)
+## Session 3 — Personal Laptop (2026-08-07)
 
 ### What was done
 - Picked up from handoff — all Terraform files in place, plan clean at 8 resources
@@ -165,6 +165,9 @@ Without this, every pod deployment fails with `ImagePullBackOff`.
 - Resolved OIDC federated credential issues (see errors above from Session 1)
 - Confirmed `git push` to `main` succeeded
 - Created `docs/` folder in repo
+- Installed `azure-devops-coach` skill
+- Added `git-fundamentals.html` study tool to `docs/`
+- Added `session-notes.md` living document to `docs/`
 
 ### Errors hit in this session
 | Error | Root Cause | Fix |
@@ -185,6 +188,51 @@ Resources:
   + azurerm_subnet_network_security_group_association.aks
   + azurerm_virtual_network.main
 ```
+
+---
+
+## Session 4 — Personal Laptop (2026-08-08)
+
+### What was done
+- Ran `terraform apply` — all 8 resources created successfully
+- Hit k8s version errors (1.30 and 1.31 no longer supported in eastus)
+- Updated `aks_kubernetes_version` to `1.36` (latest stable in eastus)
+- AKS cluster `aks-aksargocd-dev` created successfully (k8s v1.36.2)
+- ACR `acraksargocddev` login server: `acraksargocddev.azurecr.io`
+- Ran `az aks get-credentials` — kubeconfig merged
+- Installed `kubelogin` via `az aks install-cli`
+- Ran `kubelogin convert-kubeconfig -l azurecli` to use az CLI auth
+- Assigned `Azure Kubernetes Service RBAC Cluster Admin` to personal account on cluster
+- Verified node is `Ready`: `aks-system-75737932-vmss000000`
+- Started Argo CD install via Helm (in progress)
+
+### Errors hit in this session
+| Error | Root Cause | Fix |
+|-------|-----------|-----|
+| `K8sVersionNotSupported` for 1.30 | 1.30 reached end of life in eastus | Changed to 1.31 |
+| `K8sVersionNotSupported` for 1.31 | 1.31 is LTS-only, requires opt-in | Changed to 1.36 |
+| `kubelogin not found` after install | PATH not updated until new shell | Opened new PowerShell window |
+| `nodes is forbidden` | Personal account had no AKS RBAC role | Assigned `Azure Kubernetes Service RBAC Cluster Admin` via az CLI |
+
+### Key outputs from terraform apply
+| Output | Value |
+|--------|-------|
+| AKS cluster name | `aks-aksargocd-dev` |
+| AKS cluster k8s version | `1.36.2` |
+| ACR login server | `acraksargocddev.azurecr.io` |
+| Kubelet identity object ID | `a69192b6-7ce1-4e8e-bd09-297c8ae87a61` |
+| Resource group | `rg-aksargocd-dev` |
+
+### Role assignment added (manual — not in Terraform)
+```bash
+# Personal account → AKS RBAC Cluster Admin
+az role assignment create \
+  --assignee-object-id 69ae31cb-f902-449d-8dd0-b6caceb1efcc \
+  --assignee-principal-type User \
+  --role "Azure Kubernetes Service RBAC Cluster Admin" \
+  --scope "/subscriptions/4423293e-b6ac-4326-acd5-7c11b698b384/resourceGroups/rg-aksargocd-dev/providers/Microsoft.ContainerService/managedClusters/aks-aksargocd-dev"
+```
+> ⚠️ This role assignment is NOT in Terraform state. You will need to re-run this command after every `terraform apply` that recreates the AKS cluster.
 
 ---
 
@@ -256,23 +304,28 @@ az aks show \
 ## What's Next (Pending Tasks)
 
 ### Immediate — next session
-- [ ] `terraform apply` — spin up the 8 resources (AKS takes ~5-10 min)
-- [ ] Run `az aks get-credentials` to configure kubectl
-- [ ] `kubectl get nodes` — verify 1 node is Ready
+- [ ] Re-assign `Azure Kubernetes Service RBAC Cluster Admin` role after every apply (not in Terraform state)
+- [ ] Run `az aks get-credentials` + `kubelogin convert-kubeconfig -l azurecli` to reconnect kubectl
+- [ ] `kubectl get nodes` — verify node is Ready
 - [ ] `kubectl get pods -A` — verify system pods are healthy
 
-### After cluster is running
-- [ ] Install Argo CD on AKS via Helm
-  ```bash
-  # ☸️ kubectl / 📁 LOCAL TERMINAL
-  kubectl create namespace argocd
-  helm repo add argo https://argoproj.github.io/argo-helm
-  helm repo update
-  helm install argocd argo/argo-cd --namespace argocd
-  ```
-- [ ] Expose Argo CD UI via LoadBalancer or port-forward
-- [ ] Wire Argo CD to the Azure DevOps repo
-- [ ] Deploy a sample app via GitOps (push manifest → Argo CD syncs)
+### Argo CD — COMPLETED this session ✅
+- [x] Installed Argo CD via Helm into `argocd` namespace
+- [x] All 7 Argo CD pods Running
+- [x] Accessed UI via port-forward: `kubectl port-forward svc/argocd-server -n argocd 8080:443`
+- [x] Got admin password (PowerShell base64 decode — see commands below)
+- [x] Connected Azure DevOps repo via HTTPS + PAT
+- [x] Created `nginx-demo` Application (Automatic sync, Prune, Self Heal)
+- [x] Pushed manifests to `apps/nginx/` — Argo CD synced automatically
+- [x] 2 nginx pods Running in `nginx-demo` namespace
+- [x] Verified nginx via port-forward: `kubectl port-forward svc/nginx-demo -n nginx-demo 8081:80`
+- [x] Full GitOps loop confirmed: Git push → Argo CD sync → pods running
+
+### Next session
+- [ ] Wire Argo CD to watch a real app (not just nginx demo)
+- [ ] Add Helm chart support to Argo CD app
+- [ ] Build Azure Pipelines CI pipeline (Validate → Plan → Approve → Apply)
+- [ ] Add `aks_admin_object_id` to `terraform.tfvars` so role assignment is automated
 
 ### Azure Pipelines (CI)
 - [ ] Write `azure-pipelines.yml` with stages:
